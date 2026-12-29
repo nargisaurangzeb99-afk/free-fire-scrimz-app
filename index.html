@@ -1,1 +1,197 @@
-# free-fire-scrimz-app
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>FREE FIRE SCRIMZ M LYE</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#263750;--text:#edf4ff;--muted:#9aabc4;--blue:#3b82f6;--green:#22c55e;--danger:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#08101d,#111d32);color:var(--text);font:15px system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:0;border-radius:11px;padding:11px 15px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263750}.danger{background:#7f1d1d}
+.wrap{max-width:1050px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.brand{font-weight:850;letter-spacing:.4px;font-size:20px}.brand span{color:#60a5fa}.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0003}
+.center{max-width:480px;margin:7vh auto}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}.field{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0b1424;color:var(--text);outline:none;margin:7px 0 12px}.field:focus{border-color:#60a5fa}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.grow{flex:1}.layout{display:grid;grid-template-columns:310px 1fr;gap:14px;min-height:70vh}.sidebar,.chat{min-height:65vh}.userline{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}.userline button{padding:8px 10px;font-size:12px}.chathead{padding-bottom:12px;border-bottom:1px solid var(--line)}.messages{height:48vh;overflow:auto;padding:14px 2px;display:flex;flex-direction:column;gap:9px}.bubble{max-width:78%;padding:10px 13px;border-radius:14px;background:#243650;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#1d4ed8}.bubble time{display:block;font-size:10px;color:#c4d4ec;margin-top:4px}.sendbar{display:flex;gap:8px}.sendbar input{margin:0}.notice{padding:10px 12px;border-radius:10px;background:#172b48;color:#cfe2ff;margin:10px 0}.error{color:#fca5a5}.success{color:#86efac}.avatar{width:36px;height:36px;border-radius:50%;background:#244a7e;display:grid;place-items:center;font-weight:800;flex:none}
+@media(max-width:720px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.sidebar{min-height:unset}.chat{min-height:55vh}.messages{height:42vh}.top{align-items:flex-start}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">🔥 FREE FIRE <span>SCRIMZ M LYE</span></div><div id="topUser" class="muted small"></div></header>
+<section id="loginView" class="card center">
+  <h1>Welcome to Scrimz Chat</h1>
+  <p class="muted">Gmail se login karein aur username ke zariye doosre players se chat karein.</p>
+  <button id="loginBtn" style="width:100%">Continue with Google</button>
+  <p class="muted small">Login ke liye Google account zaroori hai. Apna password kisi ke saath share na karein.</p>
+  <p id="loginError" class="error small"></p>
+</section>
+<section id="profileView" class="card center hidden">
+  <h2>Apna username set karein</h2>
+  <p class="muted">Username unique hoga. Misal: riyan_ff</p>
+  <input id="usernameInput" class="field" maxlength="20" placeholder="username (3-20 letters/numbers/_)">
+  <button id="saveUsernameBtn" style="width:100%">Save username</button>
+  <p id="profileError" class="error small"></p>
+</section>
+<section id="appView" class="hidden">
+  <div class="row" style="justify-content:space-between;margin:8px 0 14px">
+    <div><b id="myName"></b><div id="myEmail" class="muted small"></div></div>
+    <button id="logoutBtn" class="secondary">Logout</button>
+  </div>
+  <div class="layout">
+    <aside class="card sidebar">
+      <h3 style="margin-top:0">Find player</h3>
+      <div class="row"><input id="searchInput" class="field grow" placeholder="Exact username"><button id="searchBtn">Search</button></div>
+      <div id="searchResult"></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <h3>My chats</h3><div id="chatList" class="muted small">Loading chats…</div>
+    </aside>
+    <main class="card chat">
+      <div id="emptyChat" class="muted" style="text-align:center;padding:12vh 10px">Chat kholne ke liye username search karein ya apni chat list se select karein.</div>
+      <div id="chatArea" class="hidden">
+        <div class="chathead"><b id="chatTitle">Chat</b><div class="muted small" id="chatSubtitle"></div></div>
+        <div id="messages" class="messages"></div>
+        <form id="sendForm" class="sendbar"><input id="messageInput" class="field grow" maxlength="2000" placeholder="Message likhein…" autocomplete="off"><button id="sendBtn">Send</button></form>
+        <div id="chatError" class="error small"></div>
+      </div>
+    </main>
+  </div>
+</section>
+<p class="muted small" style="text-align:center;margin:18px 0">Private 1-to-1 messaging · Be respectful · Never share passwords or personal information</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, runTransaction, collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* STEP 1: Firebase Console se apne Web App ki config yahan paste karein. */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
+const $ = id => document.getElementById(id);
+let auth, db, currentUser=null, currentProfile=null, activeChatId=null, stopChats=null, stopMessages=null;
+const provider = new GoogleAuthProvider();
+const cleanUsername = s => s.trim().toLowerCase();
+const validUsername = s => /^[a-z0-9_]{3,20}$/.test(s);
+const displayName = u => u.displayName || u.email || "Player";
+function show(view){["loginView","profileView","appView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));}
+function report(id,msg){$(id).textContent=msg||"";}
+function chatIdFor(a,b){return [a,b].sort().join("_");}
+
+if(configured){
+  const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  $("loginBtn").onclick=async()=>{report("loginError","");try{await signInWithPopup(auth,provider)}catch(e){report("loginError",e.message)}};
+  $("logoutBtn").onclick=()=>signOut(auth);
+  onAuthStateChanged(auth,async user=>{
+    currentUser=user;
+    if(!user){currentProfile=null;stopAll();show("loginView");$("topUser").textContent="";return;}
+    $("topUser").textContent=user.email||"Signed in";
+    try{
+      const snap=await getDoc(doc(db,"users",user.uid));
+      if(snap.exists() && snap.data().username){currentProfile=snap.data();startApp();}else{show("profileView");}
+    }catch(e){show("profileView");report("profileError","Database access error: "+e.message)}
+  });
+  $("saveUsernameBtn").onclick=async()=>{
+    const username=cleanUsername($("usernameInput").value);report("profileError","");
+    if(!validUsername(username)){report("profileError","3-20 characters: a-z, 0-9 aur underscore only.");return;}
+    $("saveUsernameBtn").disabled=true;
+    try{
+      await runTransaction(db,async tx=>{
+        const userRef=doc(db,"users",currentUser.uid), nameRef=doc(db,"usernames",username);
+        const old=await tx.get(userRef), taken=await tx.get(nameRef);
+        if(taken.exists() && taken.data().uid!==currentUser.uid) throw new Error("Ye username pehle se liya ja chuka hai.");
+        if(old.exists() && old.data().username && old.data().username!==username) throw new Error("Username set ho chuka hai; support/admin se contact karein.");
+        tx.set(nameRef,{uid:currentUser.uid,username});
+        tx.set(userRef,{uid:currentUser.uid,username,displayName:displayName(currentUser),email:currentUser.email||"",photoURL:currentUser.photoURL||""},{merge:true});
+      });
+      const s=await getDoc(doc(db,"users",currentUser.uid));currentProfile=s.data();startApp();
+    }catch(e){report("profileError",e.message)}
+    finally{$("saveUsernameBtn").disabled=false;}
+  };
+  $("searchBtn").onclick=async()=>{
+    const username=cleanUsername($("searchInput").value);report("searchResult","");
+    if(!validUsername(username)){report("searchResult","Valid username likhein (3-20 characters).");return;}
+    try{
+      const s=await getDoc(doc(db,"usernames",username));
+      if(!s.exists()){report("searchResult","User nahi mila.");return;}
+      const uid=s.data().uid;
+      if(uid===currentUser.uid){report("searchResult","Ye aapka apna username hai.");return;}
+      const p=await getDoc(doc(db,"users",uid));
+      if(!p.exists())throw new Error("User profile unavailable.");
+      const u=p.data();
+      const div=document.createElement("div");div.className="userline";
+      const info=document.createElement("span");info.textContent=(u.displayName||"Player")+" · @"+u.username;
+      const btn=document.createElement("button");btn.textContent="Message";btn.onclick=()=>openChat(uid,u);
+      div.append(info,btn);$("searchResult").replaceChildren(div);
+    }catch(e){report("searchResult",e.message)}
+  };
+  $("sendForm").onsubmit=async e=>{
+    e.preventDefault();const body=$("messageInput").value.trim();
+    if(!body||!activeChatId)return;
+    $("sendBtn").disabled=true;report("chatError","");
+    try{
+      await addDoc(collection(db,"chats",activeChatId,"messages"),{senderId:currentUser.uid,text:body,createdAt:serverTimestamp()});
+      $("messageInput").value="";
+    }catch(err){report("chatError","Message send nahi hua: "+err.message)}
+    finally{$("sendBtn").disabled=false}
+  };
+}else{
+  $("loginBtn").disabled=true;
+  report("loginError","Firebase setup baqi hai. HTML ke andar firebaseConfig values add karein.");
+  $("loginBtn").textContent="Firebase setup required";
+}
+
+function stopAll(){if(stopChats)stopChats();if(stopMessages)stopMessages();stopChats=stopMessages=null;activeChatId=null;}
+function startApp(){
+  show("appView");$("myName").textContent="@"+currentProfile.username;$("myEmail").textContent=currentProfile.email||"";
+  if(stopChats)stopChats();
+  const q=query(collection(db,"chats"),where("members","array-contains",currentUser.uid));
+  stopChats=onSnapshot(q,async snap=>{
+    const rows=[];
+    for(const d of snap.docs){
+      const c=d.data(), other=c.members.find(id=>id!==currentUser.uid);
+      if(!other)continue;
+      const p=await getDoc(doc(db,"users",other));
+      if(p.exists())rows.push({id:d.id,user:p.data()});
+    }
+    $("chatList").replaceChildren();
+    if(!rows.length){$("chatList").textContent="Abhi koi chat nahi. Username search karke pehla message bhejein.";return;}
+    rows.forEach(r=>{
+      const div=document.createElement("div");div.className="userline";
+      const span=document.createElement("span");span.textContent="@"+r.user.username;
+      const btn=document.createElement("button");btn.textContent="Open";btn.onclick=()=>openChat(r.user.uid,r.user);
+      div.append(span,btn);$("chatList").append(div);
+    });
+  },e=>{$("chatList").textContent="Chat list error: "+e.message});
+}
+async function openChat(otherUid,otherProfile){
+  const id=chatIdFor(currentUser.uid,otherUid);activeChatId=id;
+  try{
+    const ref=doc(db,"chats",id), snap=await getDoc(ref);
+    if(!snap.exists())await setDoc(ref,{members:[currentUser.uid,otherUid].sort(),createdAt:serverTimestamp()});
+    $("emptyChat").classList.add("hidden");$("chatArea").classList.remove("hidden");
+    $("chatTitle").textContent=otherProfile.displayName||"Player";
+    $("chatSubtitle").textContent="@"+otherProfile.username;
+    if(stopMessages)stopMessages();
+    const q=query(collection(db,"chats",id,"messages"),orderBy("createdAt","asc"),limit(300));
+    stopMessages=onSnapshot(q,s=>{
+      const box=$("messages");box.replaceChildren();
+      s.docs.forEach(d=>{
+        const m=d.data(), b=document.createElement("div");b.className="bubble"+(m.senderId===currentUser.uid?" mine":"");
+        const txt=document.createElement("div");txt.textContent=m.text||"";
+        const time=document.createElement("time");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString():"Sending…";
+        b.append(txt,time);box.append(b);
+      });
+      box.scrollTop=box.scrollHeight;
+    },e=>report("chatError","Messages load nahi hue: "+e.message));
+  }catch(e){report("chatError",e.message)}
+}
+</script>
+</body>
+</html>
