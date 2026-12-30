@@ -64,13 +64,15 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, runTransaction, collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp, limit } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* STEP 1: Firebase Console se apne Web App ki config yahan paste karein. */
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBNZYq0hzMFJr81Ht-9_rSYA8r1FLQrZ24",
+  authDomain: "free-fire-scrimz-m-lye.firebaseapp.com",
+  projectId: "free-fire-scrimz-m-lye",
+  storageBucket: "free-fire-scrimz-m-lye.firebasestorage.app",
+  messagingSenderId: "811960951899",
+  appId: "1:811960951899:web:ce01d0d59807c84d32cb7e",
+  measurementId: "G-BC0CS89CLQ"
 };
 
 const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
