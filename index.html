@@ -129,7 +129,7 @@ if(configured){
       const u=p.data();
       const div=document.createElement("div");div.className="userline";
       const info=document.createElement("span");info.textContent=(u.displayName||"Player")+" · @"+u.username;
-      const btn=document.createElement("button");btn.textContent="Message";btn.onclick=()=>openChat(uid,u);
+      const btn=document.createElement("button");btn.textContent="Message";div.append(info,btn);$("searchResult").replaceChildren(div);
       div.append(info,btn);$("searchResult").replaceChildren(div);
     }catch(e){report("searchResult",e.message)}
   };
